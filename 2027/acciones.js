@@ -1,0 +1,17 @@
+{
+const cop=async b=>{const t=document.getElementById(b.dataset.c).textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch(x){ok=false;const s=getSelection(),r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.c));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(y){}}
+const a=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=ok?'Copiado':'Seleccionado: cópielo';b.classList.toggle('ya',ok);setTimeout(()=>{b.textContent=a;b.classList.remove('ya')},1800)};
+const mueve=(t,d)=>t.scrollTo({left:(Math.round(t.scrollLeft/t.clientWidth)+d)*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const tac=matchMedia('(pointer:coarse)').matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let env=false;try{env=tac&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'x.jpg',{type:'image/jpeg'})]})}catch(x){}
+if(env)document.querySelectorAll('.comparte').forEach(b=>b.hidden=false);
+const nombre=u=>{const p=u.split('/');return (p.length>3?p[p.length-2]+'-':'')+p[p.length-1]};
+const baja=us=>us.forEach((u,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=u;a.download=nombre(u);document.body.append(a);a.click();a.remove()},i*400));
+const pon=(b,t)=>{b.dataset.o=b.dataset.o||b.textContent;b.textContent=t},vuelve=(b,ms)=>setTimeout(()=>{b.textContent=b.dataset.o},ms);
+const manda=async b=>{try{await navigator.share({files:b.lista});vuelve(b,0)}catch(x){if(x.name==='NotAllowedError')pon(b,'Listo: toque otra vez');else{vuelve(b,0);if(x.name!=='AbortError')baja(b.dataset.f.split('|'))}}};
+const saca=async(b,comp)=>{const us=b.dataset.f.split('|');if(!(env&&(comp||ios))){baja(us);pon(b,'Guardando…');return vuelve(b,1800)}if(b.lista)return manda(b);b.disabled=true;pon(b,'Preparando…');
+try{const rs=await Promise.all(us.map(u=>fetch(u)));if(rs.some(r=>!r.ok))throw 0;const tot=rs.reduce((s,r)=>s+(+r.headers.get('content-length')||0),0);let va=0;const fs=[];for(let i=0;i<rs.length;i++){const l=rs[i].body.getReader(),tr=[];for(;;){const{done,value}=await l.read();if(done)break;tr.push(value);va+=value.length;if(tot)b.textContent='Preparando '+Math.min(99,Math.round(va/tot*100))+' %'}fs.push(new File(tr,nombre(us[i]),{type:us[i].endsWith('mp4')?'video/mp4':'image/jpeg'}))}b.lista=fs;b.disabled=false;await manda(b)}catch(x){b.disabled=false;vuelve(b,0);baja(us)}};
+document.addEventListener('click',v=>{const g=v.target.closest('.guarda,.comparte');if(g)return saca(g,g.classList.contains('comparte'));const c=v.target.closest('.copia');if(c)return cop(c);const b=v.target.closest('.pasa button');if(b)mueve(document.getElementById(b.dataset.t),+b.dataset.d)});
+for(const t of document.querySelectorAll('.tira')){const n=t.parentElement.querySelector('.num'),k=t.children.length;t.addEventListener('scroll',()=>{n.textContent=Math.min(k,Math.round(t.scrollLeft/t.clientWidth)+1)+' de '+k},{passive:true});t.addEventListener('keydown',v=>{if(v.key==='ArrowRight'||v.key==='ArrowLeft'){v.preventDefault();mueve(t,v.key==='ArrowRight'?1:-1)}})}
+const vs=[...document.querySelectorAll('video')];vs.forEach(x=>x.addEventListener('play',()=>vs.forEach(y=>y!==x&&y.pause())));
+}
