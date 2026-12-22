@@ -1,5 +1,5 @@
 # Comercial El Chilenito · Redes
 
-Contenido para Instagram de Comercial El Chilenito, Linares: 31 piezas para ver y guardar.
+El contenido de Instagram de Comercial El Chilenito, Linares, de diciembre de 2026 a diciembre de 2027: 296 piezas para mirar, comentar y descargar.
 
 **Verlo:** https://majajicl.github.io/comercial-el-chilenito/
